@@ -1,19 +1,42 @@
-export default function Question() {
+import { Fragment } from 'react'
+import { v4 as uuidv4 } from 'uuid'
+import { randomizeArray } from "../utils/randomize.js"
+import clsx from 'clsx'
+
+export default function Question(props) {
+  const allAnswers = [...props.incorrectAnswers, props.correctAnswer]
+  const randomAnswers = randomizeArray(allAnswers)
+
+  const radioElements = randomAnswers.map(answer => {
+    let classes = null
+
+    if (props.guess) {
+      classes = clsx({
+        wrong: true,
+        correct: props.correctAnswer === answer,
+        badguess: answer === props.guess && props.incorrectAnswers.includes(answer)
+      }) 
+    }
+
+    return (
+      <Fragment key={uuidv4()}>
+        <input type="radio"
+          className="answer-btn"
+          value={answer}
+          id={answer} 
+          name={props.id}
+          disabled={props.isDisabled}
+        />
+        <label className={classes} htmlFor={answer}>{answer}</label>
+      </Fragment>
+    )
+  })
+    
   return (
     <section className="question-answer">
-      <p className="question">How would one say goodbye in Spanish?</p>
+      <p className="question">{props.question}</p>
       <div className="answer-group">
-        <input type="radio" className="answer-btn" id="first" name="answer-q1" />
-        <label htmlFor="first">Adiós</label>
-
-        <input type="radio" className="answer-btn" id="second" name="answer-q1" />
-        <label htmlFor="second">Hola</label>
-
-        <input type="radio" className="answer-btn" id="third" name="answer-q1" />
-        <label htmlFor="third">Aur Revoir</label>
-        
-        <input type="radio" className="answer-btn" id="fourth" name="answer-q1" />
-        <label htmlFor="fourth">Salir</label>
+        {radioElements}
       </div>
     </section>
   )
