@@ -1,21 +1,19 @@
 import { Fragment } from 'react'
 import { v4 as uuidv4 } from 'uuid'
-import { randomizeArray } from "../utils/randomize.js"
-import clsx from 'clsx'
 
 export default function Question(props) {
-  const allAnswers = [...props.incorrectAnswers, props.correctAnswer]
-  const randomAnswers = randomizeArray(allAnswers)
 
-  const radioElements = randomAnswers.map(answer => {
+  const radioElements = props.allAnswers.map(answer => {
     let classes = null
 
     if (props.guess) {
-      classes = clsx({
-        wrong: true,
-        correct: props.correctAnswer === answer,
-        badguess: answer === props.guess && props.incorrectAnswers.includes(answer)
-      }) 
+      if (props.correctAnswer === answer) {
+        classes = 'correct'
+      } else if (answer === props.guess && props.incorrectAnswers.includes(answer)) {
+        classes = 'badguess'
+      } else {
+        classes = 'wrong'
+      }
     }
 
     return (

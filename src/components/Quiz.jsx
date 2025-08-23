@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { v4 as uuidv4 } from 'uuid'
 import { decode } from "html-entities"
+import { randomizeArray } from "../utils/randomize.js"
 import Question from "./Question"
 import Results from "./Results"
 
@@ -9,6 +10,7 @@ export default function Quiz() {
   const [triviaData, setTriviaData] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [isQuizOver, setIsQuizOver] = useState(false)
+  const [replay, setReplay] = useState(false)
 
   // Derived values
   const correctAnswers = triviaData.length === 0 ? [] : triviaData.map(obj => obj.correct_answer)
@@ -23,7 +25,10 @@ export default function Quiz() {
             return {
               question: decode(result.question),
               correct_answer: decode(result.correct_answer),
-              incorrect_answers: result.incorrect_answers.map(answer => decode(answer)), 
+              incorrect_answers: result.incorrect_answers.map(answer => decode(answer)),
+              randomized_answers: randomizeArray(
+                [...result.incorrect_answers.map(answer => decode(answer)),decode(result.correct_answer)]
+              ), 
               id: uuidv4(),
               isDisabled: false,
               guess: null
@@ -38,12 +43,18 @@ export default function Quiz() {
     }
 
     fetchData()
-  }, [])
+  }, [replay])
 
   function questionElements() {
     return triviaData.map(triviaObj => {
 
-      const {question, correct_answer, incorrect_answers, id, isDisabled, guess} = triviaObj      
+      const { question, 
+              correct_answer, 
+              incorrect_answers, 
+              id, 
+              isDisabled, 
+              guess, 
+              randomized_answers } = triviaObj      
 
       return <Question 
                 key={id}
@@ -51,6 +62,7 @@ export default function Quiz() {
                 question={question}
                 correctAnswer={correct_answer}
                 incorrectAnswers={incorrect_answers}
+                allAnswers={randomized_answers}
                 disabled={isDisabled}
                 guess={guess}
               />
@@ -74,6 +86,12 @@ export default function Quiz() {
     setIsQuizOver(prev => !prev)
   }
 
+  function playAgain() {
+    setIsLoading(isLoading => !isLoading)
+    setIsQuizOver(prev => !prev)
+    setReplay(prevReplay => !prevReplay)
+  }
+
   return (
       <main>
         {
@@ -83,7 +101,7 @@ export default function Quiz() {
               {!isQuizOver && <button className="check-answer-btn">Check answers</button>}
             </form> 
         }
-        {isQuizOver && <Results correct={correctGuessCount} />}
+        {isQuizOver && <Results correct={correctGuessCount} playAgain={playAgain}/>}
         <img src="/src/assets/blobs-small.png" className="blue-blob"/>
         <img src="/src/assets/blobs2-small.png" className="yellow-blob"/>
       </main>
